@@ -1,0 +1,22 @@
+{
+  "template_id": "example-inspection",
+  "revision": "demo-1",
+  "part_number": "EXAMPLE-001",
+  "sheet_name": "Inspection",
+  "fields": [
+    {
+      "id": "item-7-sample-1",
+      "item": "7",
+      "drawing_number": "32",
+      "sample_index": 1,
+      "destination_cell": "J15",
+      "type": "decimal",
+      "unit": "mm",
+      "required": true,
+      "limits": {
+        "lower": "104.10",
+        "upper": "104.70"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# TODO: Add image publication after the Docker build is implemented.
+name: Release scaffold
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pending:
+    runs-on: ubuntu-latest
+    if: ${{ false }}
+    steps:
+      - run: echo "Release implementation pending."

@@ -1,0 +1,81 @@
+{
+  "job_id": "56216a5d-5a46-40e1-9920-073c924e1dc3",
+  "revision": 7,
+  "status": "needs_review",
+  "active_stage": "review",
+  "source_ref": "job-files/example/report.pdf",
+  "template": {
+    "template_id": "example-inspection",
+    "revision": "demo-1",
+    "workbook_ref": "templates/example.xlsx"
+  },
+  "pages": {
+    "1": {
+      "page_number": 1,
+      "kind": "raster",
+      "regions": [{
+        "region_id": "measurement-table",
+        "route": "ocr",
+        "box": {"x0": 0.1, "y0": 0.3, "x1": 0.9, "y1": 0.8}
+      }]
+    }
+  },
+  "images": {
+    "1": {
+      "original_ref": "job-files/example/page-1.png",
+      "processed_ref": "job-files/example/page-1-aligned.png",
+      "alignment": "aligned",
+      "transform_ref": "job-files/example/page-1-transform.json"
+    }
+  },
+  "raw_ocr_refs": {"1": ["job-files/example/azure-page-1.json"]},
+  "candidates": {
+    "ocr-p1-t0-r6-c8": {
+      "raw_text": "10480",
+      "source": "ocr",
+      "confidence": null,
+      "evidence": {
+        "page_number": 1,
+        "box": {"x0": 0.51, "y0": 0.45, "x1": 0.57, "y1": 0.48},
+        "crop_ref": "job-files/example/item-7-sample-1.png"
+      }
+    }
+  },
+  "fields": {
+    "item-7-sample-1": {
+      "field_kind": "decimal",
+      "item_id": "7",
+      "drawing_number": "32",
+      "sample_index": 1,
+      "required": true,
+      "worksheet": "Inspection",
+      "cell": "J15",
+      "candidate_id": "ocr-p1-t0-r6-c8",
+      "mapping_status": "mapped"
+    }
+  },
+  "vision_readings": {
+    "item-7-sample-1": {
+      "provider": "groq",
+      "model": "example-vision-model",
+      "state": "read",
+      "raw_text": "104.80",
+      "crop_ref": "job-files/example/item-7-sample-1.png"
+    }
+  },
+  "verification": {
+    "item-7-sample-1": {
+      "status": "needs_review",
+      "reason": "ocr_and_vision_disagree"
+    }
+  },
+  "fallback_readings": {
+    "item-7-sample-1": {
+      "provider": "qwen",
+      "model": "example-fallback-model",
+      "state": "read",
+      "raw_text": "104.80",
+      "crop_ref": "job-files/example/item-7-sample-1.png"
+    }
+  }
+}

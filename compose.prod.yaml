@@ -1,0 +1,2 @@
+# TODO: Configure production services, private volumes, and restart policy.
+services: {}

@@ -1,0 +1,11 @@
+{
+  "fields": [
+    {
+      "id": "item-7-sample-1",
+      "value": "104.35",
+      "unit": "mm",
+      "sheet_name": "Inspection",
+      "destination_cell": "J15"
+    }
+  ]
+}

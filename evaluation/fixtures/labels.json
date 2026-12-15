@@ -1,0 +1,11 @@
+{
+  "documents": [
+    {
+      "id": "synthetic-report",
+      "path": "tests/fixtures/synthetic_report.pdf",
+      "fields": {
+        "item-7-sample-1": "104.35"
+      }
+    }
+  ]
+}
