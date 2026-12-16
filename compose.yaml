@@ -1,2 +1,57 @@
-# TODO: Add development API, worker, Redis, and PostgreSQL services.
-services: {}
+x-backend: &backend
+  build: .
+  image: inspection-ocr-backend:local
+  environment:
+    DATABASE_URL: postgresql+psycopg://inspection:inspection@db/inspection
+    REDIS_URL: redis://redis:6379/0
+    ARTIFACT_ROOT: /data/jobs
+  volumes:
+    - artifacts:/data/jobs
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: inspection
+      POSTGRES_USER: inspection
+      POSTGRES_PASSWORD: inspection
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inspection -d inspection"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis:/data
+  migrate:
+    <<: *backend
+    command: ["alembic", "-c", "backend/alembic.ini", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    <<: *backend
+    ports:
+      - "127.0.0.1:${INSPECTION_PORT:-0}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
+  worker:
+    <<: *backend
+    command: ["rq", "worker", "--url", "redis://redis:6379/0", "inspection"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
+
+volumes:
+  postgres:
+  redis:
+  artifacts:

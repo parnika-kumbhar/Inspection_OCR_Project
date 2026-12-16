@@ -7,7 +7,6 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-
 Ref = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 PageNumber = Annotated[int, Field(ge=1)]
 Coordinate = Annotated[float, Field(ge=0, le=1)]
@@ -38,6 +37,7 @@ class TemplateSelection(Contract):
     template_id: Ref
     revision: Ref
     workbook_ref: Ref | None = None
+    profile_ref: Ref | None = None
 
 
 class BoundingBox(Contract):
@@ -55,16 +55,37 @@ class BoundingBox(Contract):
         return self
 
 
+RoutingEvidence = Literal[
+    "visible_text", "hidden_text", "unusable_text", "embedded_image", "vector_marks",
+    "raster_image", "no_usable_evidence",
+]
+
+
 class PageRegion(Contract):
+    evidence: list[RoutingEvidence] = Field(default_factory=list)
     region_id: Ref
     route: Literal["native_text", "ocr"]
     box: BoundingBox
 
 
 class PagePlan(Contract):
+    # Earlier job snapshots lack geometry. Newly classified pages always record it.
+    width: Annotated[float, Field(gt=0, allow_inf_nan=False)] | None = None
+    height: Annotated[float, Field(gt=0, allow_inf_nan=False)] | None = None
+    unit: Literal["pt", "px"] | None = None
     page_number: PageNumber
     kind: Literal["native_text", "raster", "outlined", "mixed", "unknown"]
     regions: list[PageRegion] = Field(default_factory=list)
+
+
+class ImageCrop(Contract):
+    kind: Literal["ocr_region", "native_fallback", "template_cell"]
+    source_box: BoundingBox
+    processed_box: BoundingBox | None = None
+    original_ref: Ref
+    processed_ref: Ref | None = None
+    region_id: Ref | None = None
+    field_id: Ref | None = None
 
 
 class PageImages(Contract):
@@ -72,12 +93,21 @@ class PageImages(Contract):
     processed_ref: Ref | None = None
     alignment: Literal["aligned", "unreliable", "not_attempted"]
     transform_ref: Ref | None = None
+    alignment_reason: str | None = None
+    crops: list[ImageCrop] = Field(default_factory=list)
+    unresolved_fields: dict[Ref, str] = Field(default_factory=dict)
 
 
 class Evidence(Contract):
     page_number: PageNumber
     box: BoundingBox
     crop_ref: Ref | None = None
+    region_id: Ref | None = None
+
+
+class NativeExtraction(Contract):
+    pages_processed: list[PageNumber]
+    ocr_fallbacks: list[Evidence] = Field(default_factory=list)
 
 
 class Candidate(Contract):
@@ -85,6 +115,13 @@ class Candidate(Contract):
     source: Literal["native_text", "ocr"]
     confidence: Annotated[float, Field(ge=0, le=1)] | None = None
     evidence: Evidence
+    kind: Literal["token", "field_value", "table_cell"] | None = None
+    label: str | None = None
+    token_ids: list[Ref] = Field(default_factory=list)
+    label_token_ids: list[Ref] = Field(default_factory=list)
+    table_id: Ref | None = None
+    row_index: Annotated[int, Field(ge=0)] | None = None
+    column_index: Annotated[int, Field(ge=0)] | None = None
 
 
 class MappedField(Contract):
@@ -195,6 +232,7 @@ class WorkflowContext(Contract):
     job_id: UUID
     status: JobStatus = "queued"
     active_stage: Stage | None = None
+    part_number: Ref | None = None
     source_ref: Ref
     template: TemplateSelection
     requested_exports: list[ExportFormat] = Field(default_factory=lambda: ["xlsx"])
@@ -202,6 +240,7 @@ class WorkflowContext(Contract):
     pages: dict[PageNumber, PagePlan] = Field(default_factory=dict)
     images: dict[PageNumber, PageImages] = Field(default_factory=dict)
     raw_ocr_refs: dict[PageNumber, list[Ref]] = Field(default_factory=dict)
+    native_extraction: NativeExtraction | None = None
     candidates: dict[Ref, Candidate] = Field(default_factory=dict)
     fields: dict[Ref, MappedField] = Field(default_factory=dict)
     vision_readings: dict[Ref, VisionReading] = Field(default_factory=dict)

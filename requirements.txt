@@ -1,1 +1,17 @@
 pydantic>=2,<3
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+python-multipart>=0.0.20,<1
+SQLAlchemy>=2.0,<3
+psycopg[binary]>=3.2,<4
+redis>=5,<8
+rq>=2.2,<3
+alembic>=1.13,<2
+jsonschema>=4.20,<5
+openpyxl>=3.1,<4
+defusedxml>=0.7,<1
+pypdf>=5,<7
+Pillow>=11,<14
+PyMuPDF>=1.26.5,<2
+numpy>=2,<3
+opencv-python-headless>=4.10,<5

@@ -1,1 +1,64 @@
-/* Shared upload and review styles. */
+* { box-sizing: border-box; }
+:root {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #172f35;
+  background: #f5f7f6;
+  line-height: 1.5;
+}
+body { margin: 0; }
+.masthead {
+  background: #163a3e;
+  color: white;
+  padding: .85rem max(1rem, calc((100% - 48rem) / 2));
+  font-weight: 650;
+  letter-spacing: .03em;
+}
+main { max-width: 50rem; margin: 2rem auto 4rem; padding: 0 1rem; }
+h1, h2, legend { line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); }
+.intro, small, label span { color: #496267; }
+form, #receipt {
+  margin-top: 1.5rem;
+  background: white;
+  border: 1px solid #cbd8d5;
+  border-radius: .6rem;
+  padding: clamp(1rem, 4vw, 2rem);
+}
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { padding: 0; font-size: 1.25rem; font-weight: 650; }
+label { display: block; margin: 1rem 0 .3rem; font-weight: 600; }
+label span { font-weight: 400; }
+input, select, button { font: inherit; }
+input, select {
+  width: 100%;
+  min-width: 0;
+  color: inherit;
+  background: white;
+  padding: .55rem;
+  border: 1px solid #91a7a5;
+  border-radius: .3rem;
+}
+input[type=file] { background: #f7faf9; }
+small { display: block; }
+.error { color: #982f20; }
+[aria-invalid=true] { border-color: #982f20; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0 .85rem; }
+button {
+  margin-top: 1.25rem;
+  padding: .55rem 1rem;
+  background: #00665e;
+  color: white;
+  border: 1px solid #00665e;
+  border-radius: .3rem;
+  cursor: pointer;
+}
+button.secondary { background: white; color: #005e56; }
+button:disabled { opacity: .6; cursor: wait; }
+:focus-visible { outline: 3px solid #2268a5; outline-offset: 2px; }
+progress { width: 100%; margin-top: 1rem; accent-color: #00665e; }
+#notice:empty { margin: 0; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1rem; }
+dt { color: #496267; }
+dd { margin: 0; overflow-wrap: anywhere; }
+a { color: #005e56; }
+[hidden] { display: none; }

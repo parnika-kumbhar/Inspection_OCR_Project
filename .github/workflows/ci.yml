@@ -1,12 +1,11 @@
-# Starter CI checks the existing WorkflowContext contract.
-name: Scaffold checks
+name: Backend checks
 on:
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  workflow-context:
+  backend:
     runs-on: ubuntu-latest
     env:
       PYTHONPATH: backend
@@ -15,5 +14,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install -r requirements.txt
-      - run: python -m unittest discover -s tests -v
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -q

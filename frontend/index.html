@@ -2,9 +2,86 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Inspection OCR</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upload an inspection report · Inspection OCR</title>
+  <link rel="stylesheet" href="static/styles.css">
+  <script src="static/upload.js" defer></script>
 </head>
 <body>
-  <!-- Block 1 upload and job status. -->
+  <header class="masthead">Inspection OCR</header>
+  <main>
+    <h1>Upload an inspection report</h1>
+    <p class="intro">Choose a report and the template that maps its readings to workbook cells.</p>
+    <form id="upload" method="post" action="/jobs" enctype="multipart/form-data" novalidate>
+      <fieldset id="inputs">
+        <legend>Inspection files</legend>
+        <label for="report">Inspection report</label>
+        <input id="report" name="report" type="file" accept=".pdf,.png,.jpg,.jpeg" aria-describedby="report-hint report-error" required>
+        <small id="report-hint">PDF, PNG or JPEG</small>
+        <small class="error" id="report-error"></small>
+
+        <label for="source">Template source</label>
+        <select id="source">
+          <option value="upload">Upload a workbook and mapping profile</option>
+          <option value="registered">Use a registered template</option>
+        </select>
+        <div id="new-template">
+          <label for="workbook">Template workbook</label>
+          <input id="workbook" name="workbook" type="file" accept=".xlsx" aria-describedby="workbook-error" required>
+          <small class="error" id="workbook-error"></small>
+          <label for="profile">Mapping profile</label>
+          <input id="profile" name="profile" type="file" accept=".json" aria-describedby="profile-hint profile-error" required>
+          <small id="profile-hint">Select the JSON mapping for this workbook.</small>
+          <small class="error" id="profile-error"></small>
+        </div>
+        <div id="registered-template" hidden>
+          <label for="template_id">Registered template and revision</label>
+          <select id="template_id" name="template_id" aria-describedby="catalog-state template_id-error" required disabled></select>
+          <small id="catalog-state" role="status"></small>
+          <small class="error" id="template_id-error"></small>
+          <button id="reload" type="button" class="secondary" hidden>Reload templates</button>
+        </div>
+
+        <div class="options">
+          <div>
+            <label for="part_number">Part number <span>(optional)</span></label>
+            <input id="part_number" name="part_number" type="text" aria-describedby="part_number-error">
+            <small class="error" id="part_number-error"></small>
+          </div>
+          <div id="revision-field">
+            <label for="revision">Template revision <span>(optional)</span></label>
+            <input id="revision" name="revision" type="text" aria-describedby="revision-error">
+            <small class="error" id="revision-error"></small>
+          </div>
+          <div>
+            <label for="requested_exports">Output format</label>
+            <select id="requested_exports" name="requested_exports" aria-describedby="requested_exports-error">
+              <option value="xlsx">Excel (.xlsx)</option>
+              <option value="google_sheets">Google Sheets</option>
+            </select>
+            <small class="error" id="requested_exports-error"></small>
+          </div>
+        </div>
+        <button type="submit">Submit report</button>
+      </fieldset>
+      <progress id="progress" max="100" aria-label="File upload progress" hidden></progress>
+      <p id="notice" role="status"></p>
+    </form>
+
+    <section id="receipt" hidden aria-labelledby="receipt-title">
+      <h2 id="receipt-title" tabindex="-1">Upload receipt</h2>
+      <dl>
+        <dt>Job reference</dt><dd><a id="job-link"></a></dd>
+        <dt>Report</dt><dd id="receipt-report"></dd>
+        <dt>Template workbook</dt><dd id="receipt-workbook"></dd>
+        <dt>Mapping profile</dt><dd id="receipt-profile"></dd>
+        <dt>Status</dt><dd id="job-status" role="status"></dd>
+      </dl>
+      <a id="preprocessing" hidden>View preprocessed pages</a>
+      <a id="native-text" hidden>View extracted text</a>
+      <a id="page-plan" hidden>View page routing</a>
+      <button id="refresh" class="secondary" type="button">Refresh status</button>
+    </section>
+  </main>
 </body>
 </html>
