@@ -1,33 +1,32 @@
 {
   "status": "succeeded",
   "analyzeResult": {
-    "modelId": "prebuilt-layout",
+    "content": "104.35",
     "pages": [
       {
         "pageNumber": 1,
-        "angle": 0,
-        "width": 1000,
-        "height": 1400,
-        "unit": "pixel",
+        "width": 8.5,
+        "height": 11,
+        "unit": "inch",
         "words": [
-          {"content": "10480", "polygon": [540, 375, 640, 375, 640, 405, 540, 405], "confidence": 0.62},
-          {"content": "104.55", "polygon": [740, 375, 860, 375, 860, 405, 740, 405], "confidence": 0.91}
-        ]
-      }
-    ],
-    "tables": [
-      {
-        "rowCount": 2,
-        "columnCount": 4,
-        "cells": [
-          {"rowIndex": 0, "columnIndex": 0, "content": "Item", "boundingRegions": [{"pageNumber": 1, "polygon": [100, 300, 300, 300, 300, 360, 100, 360]}]},
-          {"rowIndex": 0, "columnIndex": 1, "content": "B-No", "boundingRegions": [{"pageNumber": 1, "polygon": [300, 300, 500, 300, 500, 360, 300, 360]}]},
-          {"rowIndex": 0, "columnIndex": 2, "content": "1", "boundingRegions": [{"pageNumber": 1, "polygon": [500, 300, 700, 300, 700, 360, 500, 360]}]},
-          {"rowIndex": 0, "columnIndex": 3, "content": "2", "boundingRegions": [{"pageNumber": 1, "polygon": [700, 300, 900, 300, 900, 360, 700, 360]}]},
-          {"rowIndex": 1, "columnIndex": 0, "content": "7", "boundingRegions": [{"pageNumber": 1, "polygon": [100, 360, 300, 360, 300, 420, 100, 420]}]},
-          {"rowIndex": 1, "columnIndex": 1, "content": "32", "boundingRegions": [{"pageNumber": 1, "polygon": [300, 360, 500, 360, 500, 420, 300, 420]}]},
-          {"rowIndex": 1, "columnIndex": 2, "content": "10480", "boundingRegions": [{"pageNumber": 1, "polygon": [500, 360, 700, 360, 700, 420, 500, 420]}]},
-          {"rowIndex": 1, "columnIndex": 3, "content": "104.55", "boundingRegions": [{"pageNumber": 1, "polygon": [700, 360, 900, 360, 900, 420, 700, 420]}]}
+          {
+            "content": "104.35",
+            "polygon": [
+              5.0,
+              2.0,
+              5.6,
+              2.0,
+              5.6,
+              2.2,
+              5.0,
+              2.2
+            ],
+            "confidence": 0.99,
+            "span": {
+              "offset": 0,
+              "length": 6
+            }
+          }
         ]
       }
     ]
