@@ -125,7 +125,7 @@ def test_invalid_input_does_not_replace_previous_plan(tmp_path, name, content):
     assert ctx.pages == old_pages
 
 
-@pytest.mark.parametrize(("scan", "kind", "next_stage"), [(False, "native_text", "map_fields"),
+@pytest.mark.parametrize(("scan", "kind", "next_stage"), [(False, "native_text", "verify_vision"),
                                                           (True, "raster", "ocr")])
 def test_worker_publishes_routing_before_next_stage(backend, upload_files, scan, kind, next_stage):
     client, _ = backend
