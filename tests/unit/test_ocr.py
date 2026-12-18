@@ -8,9 +8,7 @@ from PIL import Image
 from inspection_ocr.pipeline.ocr import normalize_azure, run
 from inspection_ocr.schemas import PageImages, TemplateSelection, WorkflowContext
 
-from inspection_ocr.pipeline.ocr import normalize_azure
-
-FIXTURE = Path(__file__).parents[1] / "fixtures" / "azure_layout.json"
+FIXTURE = Path(__file__).parents[1] / "fixtures" / "azure_layout_sample.json"
 
 
 @pytest.fixture
@@ -42,8 +40,9 @@ def test_words_keep_confidence(result):
     assert word.kind == "token"
     assert word.confidence == pytest.approx(0.62)
 
-    def make_job(directory, shift_x):
-    """A one-page job whose processed image is shifted `shift_x` px from the original."""
+
+def make_job(directory, shift_x):
+    """A one-page job whose processed image is shifted shift_x px from the original."""
     page = directory / "p1"
     page.mkdir()
     Image.new("RGB", (1000, 1400), "white").save(page / "processed.png")
