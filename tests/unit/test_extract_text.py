@@ -36,7 +36,7 @@ def test_sample_through_worker(backend, upload_files):
     assert client.get(url + "/native-text").status_code == 409
     worker.run_job(url.split("/")[-1])
     status = client.get(url).json()
-    assert status["active_stage"] == "decide"
+    assert status["active_stage"] == "fallback"
     result = client.get(status["native_text_url"]).json()
     assert result["ocr_fallbacks"] == [] and result["pages_processed"] == [1]
     fields = {v["label"]: v for v in result["field_values"].values()}
