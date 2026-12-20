@@ -1,3 +1,4 @@
+"""Check the Qwen adapter against a fake Ollama server (no real model or network needed)."""
 import json
 
 import httpx
@@ -7,6 +8,7 @@ from inspection_ocr.pipeline import StageError
 from inspection_ocr.providers.qwen import DEFAULT_URL, read_image
 
 
+# Every test starts with a key and a model set, and no custom address.
 @pytest.fixture(autouse=True)
 def configured(monkeypatch):
     monkeypatch.setenv("QWEN_API_KEY", "test-key")
@@ -15,6 +17,7 @@ def configured(monkeypatch):
 
 
 def client_for(*responses):
+    """A fake server that gives these replies in order and records every request."""
     replies = iter(responses)
     seen = []
 
@@ -26,10 +29,12 @@ def client_for(*responses):
 
 
 def ok(content, model="served-model"):
+    """A successful reply in the OpenAI chat format that Ollama uses."""
     return httpx.Response(200, json={"model": model, "choices": [{"message": {"content": content}}]})
 
 
 def test_sends_image_to_local_ollama_and_returns_model_and_answer():
+    # The request goes to local Ollama with the model, the prompt and the image.
     client, seen = client_for(ok("hello"))
     model, content = read_image(b"png-bytes", "read it", client=client, sleep=lambda s: None)
     assert (model, content) == ("served-model", "hello")
@@ -44,6 +49,7 @@ def test_sends_image_to_local_ollama_and_returns_model_and_answer():
 
 
 def test_address_and_key_come_from_the_environment(monkeypatch):
+    # In Docker, QWEN_URL points to the host; with no key set, a placeholder is sent.
     monkeypatch.setenv("QWEN_URL", "http://host.docker.internal:11434/v1/chat/completions")
     monkeypatch.delenv("QWEN_API_KEY")
     client, seen = client_for(ok("done"))
@@ -53,18 +59,21 @@ def test_address_and_key_come_from_the_environment(monkeypatch):
 
 
 def test_temporary_errors_are_retried():
+    # 503 and 429 are temporary, so the adapter waits and tries again.
     client, seen = client_for(httpx.Response(503), httpx.Response(429, headers={"retry-after": "1"}), ok("done"))
     _, content = read_image(b"x", "p", client=client, sleep=lambda s: None)
     assert content == "done" and len(seen) == 3
 
 
 def test_persistent_failure_raises_stage_error():
+    # After 4 failed attempts it stops with a clear error instead of hanging.
     client, _ = client_for(*[httpx.Response(503)] * 4)
     with pytest.raises(StageError):
         read_image(b"x", "p", client=client, sleep=lambda s: None)
 
 
 def test_rejected_request_does_not_leak_the_key():
+    # The error shows only the status code, never the response body or the key.
     client, _ = client_for(httpx.Response(401, text="bad key test-key"))
     with pytest.raises(StageError) as error:
         read_image(b"x", "p", client=client, sleep=lambda s: None)
@@ -72,6 +81,7 @@ def test_rejected_request_does_not_leak_the_key():
 
 
 def test_missing_model_raises_stage_error(monkeypatch):
+    # Without QWEN_MODEL the adapter cannot know which Ollama model to use.
     monkeypatch.delenv("QWEN_MODEL")
     with pytest.raises(StageError):
         read_image(b"x", "p", sleep=lambda s: None)
