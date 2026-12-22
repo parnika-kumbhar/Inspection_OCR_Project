@@ -118,6 +118,9 @@ async function refreshStatus() {
     const preprocessing = byId("preprocessing");
     preprocessing.hidden = !job.preprocessing_url;
     if (!preprocessing.hidden) preprocessing.href = byId("job-link").pathname + "/preprocessing";
+    const review = byId("review-page");
+    review.hidden = !job.review_page_url;
+    if (!review.hidden) review.href = job.review_page_url;
     const details = [job.status.replaceAll("_", " "), job.active_stage, job.error];
     byId("job-status").textContent = details.filter((part) => typeof part === "string" && part).join(" · ");
   } catch {
@@ -134,6 +137,7 @@ function showReceipt(jobId, data, saved) {
   byId("page-plan").hidden = true;
   byId("native-text").hidden = true;
   byId("preprocessing").hidden = true;
+  byId("review-page").hidden = true;
   byId("receipt-report").textContent = data.get("report").name;
   byId("receipt-workbook").textContent = saved ? saved.workbook_filename : data.get("workbook").name;
   byId("receipt-profile").textContent = saved ? saved.template_id + " · " + saved.revision : data.get("profile").name;

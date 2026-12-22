@@ -7,7 +7,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from inspection_ocr import worker
-from inspection_ocr.api import jobs
+from inspection_ocr.api import jobs, reviews
 from inspection_ocr.main import app
 from inspection_ocr.models import Base
 
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def backend(tmp_path, monkeypatch):
     engine = create_engine("sqlite:///" + str(tmp_path / "state.sqlite"))
     Base.metadata.create_all(engine)
-    for module in (jobs, worker):
+    for module in (jobs, reviews, worker):
         monkeypatch.setattr(module, "ARTIFACT_ROOT", tmp_path / "artifacts")
         monkeypatch.setattr(module, "session", lambda: Session(engine, expire_on_commit=False))
     # Without a lifespan context the test client leaves deliveries to the test worker.

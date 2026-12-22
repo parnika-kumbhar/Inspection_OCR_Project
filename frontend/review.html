@@ -2,9 +2,54 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Inspection Review</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Human review · Inspection OCR</title>
+  <link rel="stylesheet" href="static/styles.css">
+  <script src="static/review.js" defer></script>
 </head>
 <body>
-  <!-- Block 11 source evidence and reviewer decisions. -->
+  <header class="masthead">
+    <a class="brand" href="/">Inspection OCR</a>
+  </header>
+  <main class="review-main">
+    <h1>Human review queue</h1>
+    <p class="intro">Compare each source cell crop with the automated readings and record your decision.</p>
+
+    <section id="lookup" class="panel" hidden>
+      <form id="lookup-form">
+        <label for="job-id-input">Job reference</label>
+        <input id="job-id-input" name="job_id" type="text" placeholder="Paste job UUID" required>
+        <button type="submit">Open review</button>
+      </form>
+    </section>
+
+    <section id="summary" class="panel" hidden>
+      <dl>
+        <dt>Job reference</dt><dd><a id="job-status-link"></a></dd>
+        <dt>Template</dt><dd id="summary-template"></dd>
+        <dt>Part number</dt><dd id="summary-part"></dd>
+        <dt>Revision</dt><dd id="summary-revision"></dd>
+        <dt>Pending fields</dt><dd id="summary-count"></dd>
+      </dl>
+      <label for="reviewer-id">Reviewer ID</label>
+      <input id="reviewer-id" type="text" placeholder="Enter your name or ID" required>
+      <small>Temporary until organizational login is enabled.</small>
+    </section>
+
+    <p id="review-notice" class="panel notice" role="status" hidden></p>
+    <div class="actions" id="reload-bar" hidden>
+      <button id="reload-review" type="button" class="secondary">Reload latest review</button>
+      <a id="back-home" href="/">Back to upload</a>
+    </div>
+
+    <div id="fields"></div>
+
+    <section id="empty-state" class="panel" hidden>
+      <h2>No review actions pending</h2>
+      <p id="empty-message"></p>
+      <p><a id="rules-link" hidden>View rule validation results</a></p>
+      <p><a href="/">Back to upload</a></p>
+    </section>
+  </main>
 </body>
 </html>

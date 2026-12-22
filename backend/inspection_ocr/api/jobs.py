@@ -11,7 +11,7 @@ from sqlalchemy.exc import DBAPIError
 from ..config import ARTIFACT_ROOT, MAX_FILE_BYTES
 from ..db import session
 from ..models import Job
-from ..repository import pending_review, transition
+from ..repository import transition
 from ..schemas import Candidate, ExportFormat, Stage, TemplateSelection, WorkflowContext
 from ..storage import artifact_path, save_upload, validate_report
 from ..templates import registered_templates, snapshot_template
@@ -89,6 +89,9 @@ def job_status(job_id: UUID):
             result["preprocessing_url"] = f"/jobs/{job_id}/preprocessing"
         if job.status == "needs_review":
             result["review_url"] = f"/jobs/{job_id}/review"
+            result["review_page_url"] = f"/review.html?job_id={job_id}"
+        if job.context.get("rule_results"):
+            result["rules_url"] = f"/jobs/{job_id}/rules"
         if job.status == "completed":
             result["downloads"] = {
                 fmt: {kind: f"/jobs/{job_id}/artifacts/{fmt}/{kind}" for kind in ("report", "audit")}
@@ -181,14 +184,14 @@ def retry(job_id: UUID):
     return {"job_id": job_id, "status": "queued"}
 
 
-@router.get("/jobs/{job_id}/review")
-def review_queue(job_id: UUID):
+@router.get("/jobs/{job_id}/rules")
+def rule_results(job_id: UUID):
     with session() as db:
         job = find_job(db, job_id)
-        if job.status != "needs_review":
-            raise HTTPException(409, "This job is not awaiting review.")
-        ctx = WorkflowContext.model_validate(job.context)
-        return {"job_id": job_id, "fields": pending_review(ctx)}
+        rules = job.context.get("rule_results", {})
+        if not rules:
+            raise HTTPException(409, "Rule validation results are not available yet.")
+        return {"job_id": job.id, "rules": rules}
 
 
 @router.get("/jobs/{job_id}/artifacts/{fmt}/{kind}")

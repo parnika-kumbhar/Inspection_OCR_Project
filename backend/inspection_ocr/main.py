@@ -8,7 +8,8 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.formparsers import MultiPartException
 
-from .api.jobs import router
+from .api.jobs import router as jobs_router
+from .api.reviews import router as reviews_router
 from .config import MAX_REQUEST_BYTES, ROOT
 from .queue import dispatch_due
 
@@ -71,5 +72,6 @@ class UploadLimit:
 
 app = FastAPI(title="Inspection OCR", lifespan=lifespan)
 app.add_middleware(UploadLimit)
-app.include_router(router)
+app.include_router(jobs_router)
+app.include_router(reviews_router)
 app.mount("/", StaticFiles(directory=ROOT / "frontend", html=True), name="portal")
