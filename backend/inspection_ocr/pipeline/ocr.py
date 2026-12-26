@@ -1,6 +1,7 @@
 """Run OCR and normalize provider output while retaining raw evidence."""
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -104,8 +105,15 @@ def normalize_azure(result, page_number=None, convert=polygon_to_box):
 
 def run(ctx, directory: Path, analyze=None):
     """Block 6: OCR every page that Block 5 prepared."""
+    # OCR_PROVIDER picks the OCR engine: "azure" (default) or "qwen" (local Ollama).
+    provider = (os.getenv("OCR_PROVIDER") or "azure").strip().lower()
+    if provider not in ("azure", "qwen"):
+        raise StageError("OCR_PROVIDER must be azure or qwen.")
     if analyze is None:
-        from ..providers.azure import analyze_image as analyze
+        if provider == "qwen":
+            from ..providers.qwen_ocr import analyze_image as analyze
+        else:
+            from ..providers.azure import analyze_image as analyze
 
     # Replace this stage's previous output so a retry never leaves duplicates.
     candidates = {k: v for k, v in ctx.candidates.items() if v.source != "ocr"}
@@ -121,7 +129,9 @@ def run(ctx, directory: Path, analyze=None):
 
         # Same image bytes -> reuse the saved response instead of calling the provider again.
         digest = hashlib.sha256(data).hexdigest()[:16]
-        raw_ref = f"ocr/p{number}-{digest}.json"
+        # The provider is part of the name, so switching engines never reuses the other one's answer.
+        name = f"p{number}-{digest}" if provider == "azure" else f"p{number}-{provider}-{digest}"
+        raw_ref = f"ocr/{name}.json"
         raw_path = directory / raw_ref
         if raw_path.is_file():
             result = json.loads(raw_path.read_bytes())
@@ -144,7 +154,7 @@ def run(ctx, directory: Path, analyze=None):
         candidates.update(found)
         issues += [
             StageIssue(stage=Stage.OCR, code="ocr_item_skipped", message=problem)
-            for problem in problems
+            for problem in problems + result.get("qwenProblems", [])
         ]
 
     ctx.candidates = candidates
