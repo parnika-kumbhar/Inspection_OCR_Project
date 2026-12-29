@@ -1,0 +1,6 @@
+[
+  {
+    "profile": "template_profiles/example.json",
+    "workbook": "tests/fixtures/synthetic_template.xlsx"
+  }
+]

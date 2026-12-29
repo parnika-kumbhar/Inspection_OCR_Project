@@ -82,7 +82,103 @@
                 "minLength": 1
               }
             }
+          },
+          "source_roi": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "page_number",
+              "box"
+            ],
+            "properties": {
+              "page_number": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "box": {
+                "$ref": "#/$defs/sourceBox"
+              }
+            }
           }
+        }
+      }
+    },
+    "alignment_pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page_number",
+          "width",
+          "height",
+          "anchors"
+        ],
+        "properties": {
+          "page_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 4096
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 4096
+          },
+          "anchors": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 100,
+            "uniqueItems": true,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sourceBox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x0",
+        "y0",
+        "x1",
+        "y1"
+      ],
+      "properties": {
+        "x0": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y0": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "x1": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y1": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         }
       }
     }

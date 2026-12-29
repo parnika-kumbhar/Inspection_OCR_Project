@@ -5,5 +5,8 @@
 .env*
 !.env.example
 var
-tests
+tests/*
+!tests/fixtures
+tests/fixtures/*
+!tests/fixtures/synthetic_template.xlsx
 evaluation
