@@ -10,13 +10,13 @@ from inspection_ocr.models import Job
 
 def test_uploaded_layout(backend, upload_files):
     client, root = backend
-    response = client.post("/jobs", files=upload_files, data={"requested_exports": "google_sheets"})
+    response = client.post("/jobs", files=upload_files, data={"requested_exports": "xlsx"})
     assert response.status_code == 202
     job_id = response.json()["job_id"]
     assert client.get(response.json()["status_url"]).json()["status"] == "queued"
     with jobs.session() as db:
         ctx = db.get(Job, job_id).context
-    assert ctx["requested_exports"] == ["google_sheets"]
+    assert ctx["requested_exports"] == ["xlsx"]
     assert ctx["template"]["revision"] == "demo-1"
     assert ctx["part_number"] == "EXAMPLE-001"
     assert (root / job_id / ctx["source_ref"]).read_bytes() == upload_files["report"][1]

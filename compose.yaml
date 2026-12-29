@@ -5,6 +5,18 @@ x-backend: &backend
     DATABASE_URL: postgresql+psycopg://inspection:inspection@db/inspection
     REDIS_URL: redis://redis:6379/0
     ARTIFACT_ROOT: /data/jobs
+    OCR_PROVIDER: ${OCR_PROVIDER:-qwen}
+    QWEN_URL: ${QWEN_URL:-http://host.docker.internal:11434/v1/chat/completions}
+    QWEN_OCR_MODEL: ${QWEN_OCR_MODEL:-}
+    QWEN_MODEL: ${QWEN_MODEL:-}
+    QWEN_API_KEY: ${QWEN_API_KEY:-}
+    GROQ_API_KEY: ${GROQ_API_KEY:-}
+    GROQ_MODEL: ${GROQ_MODEL:-}
+    AZURE_ENDPOINT: ${AZURE_ENDPOINT:-}
+    AZURE_KEY: ${AZURE_KEY:-}
+    OCR_JOB_TIMEOUT: ${OCR_JOB_TIMEOUT:-3600}
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
   volumes:
     - artifacts:/data/jobs
 

@@ -38,6 +38,9 @@ def create_job(
     part_number: Annotated[str | None, Form(max_length=256)] = None,
     requested_exports: Annotated[list[ExportFormat] | None, Form()] = None,
 ):
+    if requested_exports and any(fmt != "xlsx" for fmt in requested_exports):
+        raise HTTPException(422, detail=[{"loc": ["body", "requested_exports"],
+                                         "msg": "Google Sheets is not enabled; choose Excel."}])
     part_number = (part_number or "").strip() or None
     revision = (revision or "").strip() or None
     job_id = uuid4()

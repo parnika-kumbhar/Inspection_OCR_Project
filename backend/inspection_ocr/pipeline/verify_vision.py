@@ -10,7 +10,7 @@ from typing import Literal
 from PIL import Image
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from ..schemas import Stage, StageIssue, VisionReading
+from ..schemas import PageImages, Stage, StageIssue, VisionReading
 from ..storage import artifact_path
 
 PROVIDER = "groq"
@@ -99,7 +99,26 @@ def prepare_crop(ctx, directory, field_id, field):
     images = ctx.images.get(evidence.page_number)
     source = artifact_path(directory, images.original_ref) if images else None
     if source is None:
-        return None
+        # A selectable PDF normally skips preprocessing entirely. Render the
+        # original page on demand so native extraction gets independent evidence.
+        report = artifact_path(directory, ctx.source_ref)
+        if report is None or report.suffix.lower() != ".pdf":
+            return None
+        try:
+            import pymupdf
+            from .preprocess import original_page
+            ref = f"vision/native-p{evidence.page_number}.png"
+            target = directory / ref
+            if not target.is_file():
+                with pymupdf.open(report) as document, original_page(document, evidence.page_number) as page:
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    temporary = target.with_suffix(".tmp.png")
+                    page.save(temporary, "PNG")
+                    temporary.replace(target)
+            ctx.images[evidence.page_number] = PageImages(original_ref=ref, alignment="not_attempted")
+            source = target
+        except (OSError, ValueError, RuntimeError, IndexError):
+            return None
     try:
         with Image.open(source) as page:
             page = page.convert("RGB")

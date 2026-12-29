@@ -57,7 +57,7 @@
             <label for="requested_exports">Output format</label>
             <select id="requested_exports" name="requested_exports" aria-describedby="requested_exports-error">
               <option value="xlsx">Excel (.xlsx)</option>
-              <option value="google_sheets">Google Sheets</option>
+              <option value="google_sheets" disabled>Google Sheets (not enabled)</option>
             </select>
             <small class="error" id="requested_exports-error"></small>
           </div>
@@ -81,6 +81,8 @@
       <a id="native-text" hidden>View extracted text</a>
       <a id="page-plan" hidden>View page routing</a>
       <a id="review-page" hidden>Review unresolved fields</a>
+      <p><a id="report-download" hidden>Download verified Excel</a></p>
+      <p><a id="audit-download" hidden>Download audit JSON</a></p>
       <button id="refresh" class="secondary" type="button">Refresh status</button>
     </section>
   </main>

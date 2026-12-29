@@ -1,4 +1,5 @@
 """Hand durable database work to Redis/RQ and recover lost deliveries."""
+import os
 import time
 
 from redis import Redis
@@ -25,7 +26,7 @@ def dispatch_due():
                 delivery = queue.fetch_job(ticket)
                 if delivery is None or delivery.get_status() not in (JobStatus.QUEUED, JobStatus.STARTED):
                     queue.enqueue("inspection_ocr.worker.run_job", job.id, job_id=ticket,
-                                  job_timeout=900, result_ttl=60, failure_ttl=3600)
+                                  job_timeout=int(os.getenv("OCR_JOB_TIMEOUT", "3600")), result_ttl=60, failure_ttl=3600)
                 job.dispatch_after = time.time() + 60
     finally:
         queue.connection.close()

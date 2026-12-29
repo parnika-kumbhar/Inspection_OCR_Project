@@ -297,6 +297,8 @@ async function loadReview() {
   }
   byId("lookup").hidden = true;
   setNotice("Loading review queue…");
+  byId("report-download").hidden = true;
+  byId("audit-download").hidden = true;
   try {
     const response = await fetch(`/jobs/${encodeURIComponent(currentJobId)}/review`, {
       headers: { Accept: "application/json" },
@@ -308,6 +310,12 @@ async function loadReview() {
         cache: "no-store",
       });
       const job = await statusResponse.json().catch(() => ({}));
+      for (const [id, url] of [["report-download", job.downloads?.xlsx?.report],
+                                ["audit-download", job.downloads?.xlsx?.audit]]) {
+        const link = byId(id);
+        link.hidden = !url;
+        if (url) link.href = url;
+      }
       setNotice("");
       byId("reload-bar").hidden = false;
       showEmpty(

@@ -5,6 +5,7 @@ from uuid import uuid4
 import pytest
 from PIL import Image
 
+from inspection_ocr.pipeline import StageError
 from inspection_ocr.pipeline.ocr import normalize_azure, run
 from inspection_ocr.schemas import PageImages, TemplateSelection, WorkflowContext
 
@@ -85,3 +86,31 @@ def test_run_reuses_saved_response_and_leaves_no_duplicates(tmp_path, result):
     run(ctx, tmp_path, analyze=analyze)
     assert len(calls) == 1
     assert set(ctx.candidates) == first
+
+
+
+def test_qwen_provider_saves_its_answer_under_its_own_name(tmp_path, result, monkeypatch):
+    # With OCR_PROVIDER=qwen the saved answer is named p1-qwen-<hash>, so an Azure answer
+    # saved for the same image is never reused, and the candidates are built the same way.
+    monkeypatch.setenv("OCR_PROVIDER", "qwen")
+    ctx = make_job(tmp_path, shift_x=0)
+    run(ctx, tmp_path, analyze=lambda data: result)
+    assert ctx.raw_ocr_refs[1][0].startswith("ocr/p1-qwen-")
+    assert ctx.candidates["ocr-p1-t0-r1-c2"].raw_text == "10480"
+
+
+def test_qwen_skipped_items_become_issues(tmp_path, result, monkeypatch):
+    # Items the Qwen adapter could not use are reported as OCR issues, not dropped silently.
+    monkeypatch.setenv("OCR_PROVIDER", "qwen")
+    ctx = make_job(tmp_path, shift_x=0)
+    run(ctx, tmp_path, analyze=lambda data: {**result, "qwenProblems": ["qwen word 3: missing text or unusable box"]})
+    assert [(i.code, i.message) for i in ctx.issues] == [
+        ("ocr_item_skipped", "qwen word 3: missing text or unusable box"),
+    ]
+
+
+def test_unknown_provider_raises_stage_error(tmp_path, result, monkeypatch):
+    # A typo in OCR_PROVIDER fails clearly instead of quietly using Azure.
+    monkeypatch.setenv("OCR_PROVIDER", "tesseract")
+    with pytest.raises(StageError):
+        run(make_job(tmp_path, shift_x=0), tmp_path, analyze=lambda data: result)
